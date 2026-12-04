@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://balikesirumutkervani.com/sitemap.xml

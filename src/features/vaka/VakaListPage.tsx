@@ -15,6 +15,7 @@ import DetailedFilterPanel from './DetailedFilterPanel'
 import { DURUM_CARD, DURUM_CHIP } from './durumStyles'
 import { downloadYetimListPdf } from './printYetimListPdf'
 import { downloadKiraProblemiListPdf } from './printKiraProblemiListPdf'
+import { IHTIYAC_SKOR_SURUM, ihtiyacSeviyeLabel } from '../../shared/utils/ihtiyacSkoru'
 import {
   applyDetailedFilterAndSort,
   countActiveDetailedFilters,
@@ -24,6 +25,39 @@ import {
   type TespitListExtra,
   type VakaListItem,
 } from './vakaFilterTypes'
+
+const PANEL_LIST_STATE_KEY = 'uk-panel-list-state-v1'
+
+type PanelListState = {
+  q: string
+  durumFilter: string
+  aciliyetFilter: string
+  detailedMode: boolean
+  detailedFilter: DetailedFilterState
+  page: number
+}
+
+function loadPanelListState(): PanelListState | null {
+  try {
+    const raw = sessionStorage.getItem(PANEL_LIST_STATE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as PanelListState
+    if (!parsed || typeof parsed !== 'object') return null
+    return {
+      q: typeof parsed.q === 'string' ? parsed.q : '',
+      durumFilter: typeof parsed.durumFilter === 'string' ? parsed.durumFilter : 'all',
+      aciliyetFilter: typeof parsed.aciliyetFilter === 'string' ? parsed.aciliyetFilter : 'all',
+      detailedMode: Boolean(parsed.detailedMode),
+      detailedFilter: {
+        ...emptyDetailedFilter(),
+        ...(parsed.detailedFilter ?? {}),
+      },
+      page: Number(parsed.page) > 0 ? Number(parsed.page) : 1,
+    }
+  } catch {
+    return null
+  }
+}
 
 /** Kart rengi: ret → ret; 2. form varsa aciliyet; yoksa durum (incelenecek mor vb.) */
 function cardToneClass(row: VakaListItem): string {
@@ -86,28 +120,45 @@ export default function VakaListPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const searchRef = useRef<HTMLInputElement>(null)
+  const savedList = useRef(loadPanelListState()).current
   const [rows, setRows] = useState<VakaListItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<{ title: string; detail: string; setupHint: boolean } | null>(
     null,
   )
-  const [q, setQ] = useState('')
-  const [durumFilter, setDurumFilter] = useState<string>('all')
-  const [aciliyetFilter, setAciliyetFilter] = useState<string>('all')
+  const [q, setQ] = useState(() => savedList?.q ?? '')
+  const [durumFilter, setDurumFilter] = useState(() => savedList?.durumFilter ?? 'all')
+  const [aciliyetFilter, setAciliyetFilter] = useState(() => savedList?.aciliyetFilter ?? 'all')
   const [durumOpen, setDurumOpen] = useState(false)
   const [aciliyetOpen, setAciliyetOpen] = useState(false)
   const [detailedOpen, setDetailedOpen] = useState(false)
-  const [detailedMode, setDetailedMode] = useState(false)
-  const [detailedFilter, setDetailedFilter] = useState<DetailedFilterState>(() =>
-    emptyDetailedFilter(),
+  const [detailedMode, setDetailedMode] = useState(() => savedList?.detailedMode ?? false)
+  const [detailedFilter, setDetailedFilter] = useState<DetailedFilterState>(
+    () => savedList?.detailedFilter ?? emptyDetailedFilter(),
   )
   const [yetimMaskPdf, setYetimMaskPdf] = useState(false)
   const [exportingYetimPdf, setExportingYetimPdf] = useState(false)
   const [kiraMaskPdf, setKiraMaskPdf] = useState(false)
   const [exportingKiraPdf, setExportingKiraPdf] = useState(false)
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useState(() => savedList?.page ?? 1)
   const listTopRef = useRef<HTMLUListElement | null>(null)
   const shouldScrollOnPageChange = useRef(false)
+
+  useEffect(() => {
+    try {
+      const payload: PanelListState = {
+        q,
+        durumFilter,
+        aciliyetFilter,
+        detailedMode,
+        detailedFilter,
+        page,
+      }
+      sessionStorage.setItem(PANEL_LIST_STATE_KEY, JSON.stringify(payload))
+    } catch {
+      /* ignore */
+    }
+  }, [q, durumFilter, aciliyetFilter, detailedMode, detailedFilter, page])
 
   function goToPage(next: number) {
     if (next === page) return
@@ -170,7 +221,7 @@ export default function VakaListPage() {
       const { data, error: err } = await supabase
         .from('vakalar')
         .select(
-          'id, kayit_no, adi_soyadi, tc_kimlik, telefon, mahalle, durum, durum_notu, created_at, updated_at, basvuru_formlari(id, dilekce, anne_baba_birlikte), tespit_formlari(id, kayit_no, adi_soyadi, telefon, mahalle, aciliyet, acil_ihtiyac, acil_ihtiyac_diger, magduriyet, magduriyet_diger, ev_esyalari, ev_esyalari_diger, ev_mulkiyet, ev_tipi, ev_durum, kira_tutari, kira_ev_problemi, tibbi_cihaz_gerekli, tibbi_mudahale_gerekli, dusunceler, created_at)',
+          'id, kayit_no, adi_soyadi, tc_kimlik, telefon, mahalle, durum, durum_notu, basvuru_ihtiyac_skoru, ihtiyac_skoru, ihtiyac_skoru_detay, created_at, updated_at, basvuru_formlari(id, dilekce, anne_baba_birlikte), tespit_formlari(id, kayit_no, adi_soyadi, telefon, mahalle, aciliyet, acil_ihtiyac, acil_ihtiyac_diger, magduriyet, magduriyet_diger, ev_esyalari, ev_esyalari_diger, ev_mulkiyet, ev_tipi, ev_durum, kira_tutari, kira_ev_problemi, tibbi_cihaz_gerekli, tibbi_mudahale_gerekli, dusunceler, created_at)',
         )
         .order('created_at', { ascending: false })
         .limit(1000)
@@ -182,7 +233,39 @@ export default function VakaListPage() {
         setRows([])
         notify(explained.title, 'error')
       } else {
-        setRows((data as VakaListItem[]) ?? [])
+        const list = (data as VakaListItem[]) ?? []
+        setRows(list)
+
+        // 2. formu dolu + skor yok veya eski algoritma sürümü → yeniden hesapla
+        const needsRecompute = list
+          .filter((r) => {
+            if (!r.tespit_formlari?.[0]) return false
+            if (r.ihtiyac_skoru == null) return true
+            const detay = r.ihtiyac_skoru_detay as { surum?: number } | null
+            return detay?.surum !== IHTIYAC_SKOR_SURUM
+          })
+          .map((r) => r.id)
+        if (needsRecompute.length > 0 && !cancelled) {
+          void (async () => {
+            try {
+              const { backfillMissingIhtiyacSkorlari } = await import(
+                '../../shared/utils/persistIhtiyacSkoru'
+              )
+              await backfillMissingIhtiyacSkorlari(needsRecompute)
+              if (cancelled) return
+              const { data: refreshed } = await supabase
+                .from('vakalar')
+                .select(
+                  'id, kayit_no, adi_soyadi, tc_kimlik, telefon, mahalle, durum, durum_notu, basvuru_ihtiyac_skoru, ihtiyac_skoru, ihtiyac_skoru_detay, created_at, updated_at, basvuru_formlari(id, dilekce, anne_baba_birlikte), tespit_formlari(id, kayit_no, adi_soyadi, telefon, mahalle, aciliyet, acil_ihtiyac, acil_ihtiyac_diger, magduriyet, magduriyet_diger, ev_esyalari, ev_esyalari_diger, ev_mulkiyet, ev_tipi, ev_durum, kira_tutari, kira_ev_problemi, tibbi_cihaz_gerekli, tibbi_mudahale_gerekli, dusunceler, created_at)',
+                )
+                .order('created_at', { ascending: false })
+                .limit(1000)
+              if (!cancelled && refreshed) setRows(refreshed as VakaListItem[])
+            } catch {
+              /* backfill sessizce geç */
+            }
+          })()
+        }
       }
       setLoading(false)
     }
@@ -268,8 +351,14 @@ export default function VakaListPage() {
   }
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const skipPageResetOnce = useRef(Boolean(savedList))
 
   useEffect(() => {
+    // İlk yüklemede sessionStorage'dan gelen sayfayı sıfırlama
+    if (skipPageResetOnce.current) {
+      skipPageResetOnce.current = false
+      return
+    }
     setPage(1)
   }, [q, durumFilter, aciliyetFilter, detailedMode, detailedFilter])
 
@@ -490,6 +579,8 @@ export default function VakaListPage() {
                   }}
                   className="uk-input !h-11 !min-h-0 !w-full cursor-pointer !py-1.5 text-xs font-bold sm:!w-56 sm:text-sm"
                 >
+                  <option value="ihtiyac_desc">⇅ İhtiyaç puanı (yüksek → düşük)</option>
+                  <option value="ihtiyac_asc">⇅ İhtiyaç puanı (düşük → yüksek)</option>
                   <option value="aciliyet_asc">⇅ Aciliyet (1 → 7)</option>
                   <option value="aciliyet_desc">⇅ Aciliyet (7 → 1)</option>
                   <option value="newest">⇅ Yeni kayıt</option>
@@ -667,7 +758,8 @@ export default function VakaListPage() {
           const hasTespit = Boolean(tespit)
           const aciliyet = rowAciliyet(row)
           const highlights = hasTespit ? tespitHighlights(tespit) : null
-          const dilekcePreview = !hasTespit ? truncateText(basvuru?.dilekce) : null
+          const dilekcePreview = truncateText(basvuru?.dilekce)
+          const hasDilekce = Boolean(basvuru?.dilekce?.trim())
           return (
             <li
               key={row.id}
@@ -739,9 +831,40 @@ export default function VakaListPage() {
 
                 {highlights ? (
                   <div className="mt-3 space-y-2 border-t border-[color-mix(in_srgb,currentColor_12%,transparent)] pt-2 text-[11px] leading-snug">
-                    <div className="rounded-lg border border-[color-mix(in_srgb,var(--uk-gold)_40%,transparent)] bg-[color-mix(in_srgb,var(--uk-gold)_12%,transparent)] px-2.5 py-2">
+                    {typeof row.ihtiyac_skoru === 'number' ? (
+                      <div className="flex items-center gap-3 rounded-lg border border-[color-mix(in_srgb,#1a3d32_35%,transparent)] bg-[color-mix(in_srgb,#1a3d32_8%,var(--uk-surface))] px-2.5 py-2">
+                        <div
+                          className="flex size-12 shrink-0 flex-col items-center justify-center rounded-md bg-[#16352c] text-[#f4faf7]"
+                          aria-hidden
+                        >
+                          <span className="text-base font-extrabold leading-none tabular-nums">
+                            {row.ihtiyac_skoru}
+                          </span>
+                          <span className="mt-0.5 text-[9px] font-semibold leading-none text-[#c5ddd2]">
+                            /100
+                          </span>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--uk-muted)]">
+                            Aile Mağduriyet / Acil İhtiyaç Puanı
+                          </p>
+                          <p className="mt-0.5 text-xs font-semibold text-[var(--uk-ink)]">
+                            {ihtiyacSeviyeLabel(row.ihtiyac_skoru)}
+                          </p>
+                        </div>
+                      </div>
+                    ) : null}
+                    {hasDilekce ? (
+                      <div className="rounded-lg border border-[color-mix(in_srgb,var(--uk-green)_40%,transparent)] border-l-4 border-l-[var(--uk-green)] bg-[color-mix(in_srgb,var(--uk-green)_8%,var(--uk-surface))] px-2.5 py-2">
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--uk-green)]">
+                          Dilekçe (1. form)
+                        </p>
+                        <p className="mt-0.5 line-clamp-3 text-[var(--uk-ink)]">{dilekcePreview}</p>
+                      </div>
+                    ) : null}
+                    <div className="rounded-lg border border-[color-mix(in_srgb,var(--uk-gold)_45%,transparent)] border-l-4 border-l-[var(--uk-gold)] bg-[color-mix(in_srgb,var(--uk-gold)_12%,var(--uk-surface))] px-2.5 py-2">
                       <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--uk-gold-text)]">
-                        Düşünceler
+                        Düşünceler (2. form)
                       </p>
                       <p className="mt-0.5 line-clamp-3 text-[var(--uk-ink)]">{highlights.dusunceler}</p>
                     </div>
@@ -757,9 +880,9 @@ export default function VakaListPage() {
                   </div>
                 ) : (
                   <div className="mt-3 border-t border-[color-mix(in_srgb,currentColor_12%,transparent)] pt-2">
-                    <div className="rounded-lg border border-[color-mix(in_srgb,var(--uk-gold)_40%,transparent)] bg-[color-mix(in_srgb,var(--uk-gold)_12%,transparent)] px-2.5 py-2 text-[11px] leading-snug">
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--uk-gold-text)]">
-                        Dilekçe
+                    <div className="rounded-lg border border-[color-mix(in_srgb,var(--uk-green)_40%,transparent)] border-l-4 border-l-[var(--uk-green)] bg-[color-mix(in_srgb,var(--uk-green)_8%,var(--uk-surface))] px-2.5 py-2 text-[11px] leading-snug">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--uk-green)]">
+                        Dilekçe (1. form)
                       </p>
                       <p className="mt-0.5 line-clamp-3 text-[var(--uk-ink)]">{dilekcePreview}</p>
                     </div>

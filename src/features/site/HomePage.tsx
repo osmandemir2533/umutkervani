@@ -403,15 +403,23 @@ export default function HomePage() {
                   <p className="text-xs font-bold uppercase tracking-wide text-[var(--uk-muted)]">
                     {t('hesapAdi')}
                   </p>
-                  <p className="mt-1 text-base font-semibold leading-snug text-[var(--uk-ink)]">
+                  <p className="mt-1 select-all text-base font-semibold leading-snug text-[var(--uk-ink)]">
                     {BAGIS_PLACEHOLDER.hesapAdi}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-[var(--uk-gold)]/40 bg-[var(--uk-sand)] px-4 py-4">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wide text-[var(--uk-muted)]">
+                    {t('bankaAdi')}
+                  </p>
+                  <p className="mt-1 text-base font-semibold text-[var(--uk-ink)]">
+                    {BAGIS_PLACEHOLDER.bankaAdi}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[var(--uk-gold)]/40 bg-[var(--uk-sand)] px-2.5 py-4 sm:px-5 sm:py-6">
                   <p className="text-xs font-bold uppercase tracking-wide text-[var(--uk-gold-text)]">
                     {t('iban')}
                   </p>
-                  <p className="mt-1 break-all font-mono text-base font-bold tracking-wide text-[var(--uk-green)] sm:text-lg">
+                  <p className="mt-2 select-all whitespace-nowrap font-mono text-[clamp(15px,4.4vw,1.25rem)] font-bold leading-snug tracking-tighter text-[var(--uk-green)] sm:tracking-wide">
                     {BAGIS_PLACEHOLDER.iban}
                   </p>
                 </div>

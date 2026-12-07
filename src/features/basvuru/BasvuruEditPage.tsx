@@ -355,6 +355,13 @@ export default function BasvuruEditPage() {
       .eq('id', vaka.id)
 
     try {
+      const { persistVakaIhtiyacSkoru } = await import('../../shared/utils/persistIhtiyacSkoru')
+      await persistVakaIhtiyacSkoru(vaka.id)
+    } catch {
+      /* skor yazılamasa formu engelleme */
+    }
+
+    try {
       localStorage.removeItem(draftKey)
     } catch {
       /* ignore */

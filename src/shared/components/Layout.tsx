@@ -154,7 +154,7 @@ export default function Layout() {
               to={`${PANEL_BASE}/duyurular`}
               className="uk-press hidden rounded-xl bg-white/10 px-3 py-2 text-xs font-bold text-[#e8d5a3] ring-1 ring-white/20 hover:bg-white/20 sm:inline-flex"
             >
-              Web site duyurular
+              Duyurular
             </Link>
             <Link
               to={`${PANEL_BASE}/stok`}
@@ -231,7 +231,7 @@ export default function Layout() {
                 className="rounded-xl bg-white/10 px-3 py-3 text-sm font-bold text-[#e8d5a3]"
                 onClick={() => setMenuOpen(false)}
               >
-                Web site duyurular
+                Duyurular
               </Link>
               <Link
                 to={`${PANEL_BASE}/stok`}

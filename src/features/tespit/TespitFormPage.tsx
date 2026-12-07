@@ -834,6 +834,14 @@ export default function TespitFormPage() {
         return
       }
       // Düzenlemede durum otomatik değişmez — sadece ilk kayıtta ziyaret_edildi
+      if (payload.vaka_id) {
+        try {
+          const { persistVakaIhtiyacSkoru } = await import('../../shared/utils/persistIhtiyacSkoru')
+          await persistVakaIhtiyacSkoru(payload.vaka_id)
+        } catch {
+          /* skor yazılamasa formu engelleme */
+        }
+      }
       clearFormDraft(draftScope)
       notify('Kayıt güncellendi', 'success')
       navigate(tespitPath(payload.kayit_no))
@@ -886,6 +894,12 @@ export default function TespitFormPage() {
         .update({ durum: 'ziyaret_edildi' })
         .eq('id', payload.vaka_id)
         .neq('durum', 'ret')
+      try {
+        const { persistVakaIhtiyacSkoru } = await import('../../shared/utils/persistIhtiyacSkoru')
+        await persistVakaIhtiyacSkoru(payload.vaka_id)
+      } catch {
+        /* skor yazılamasa formu engelleme */
+      }
     }
 
     notify('Kayıt kaydedildi · durum: Ziyaret edildi', 'success')

@@ -8,6 +8,7 @@ import BasvuruEditPage from '../features/basvuru/BasvuruEditPage'
 import HomePage from '../features/site/HomePage'
 import PublicSiteLayout from '../features/site/PublicSiteLayout'
 import SiteDuyurularPage from '../features/site/SiteDuyurularPage'
+import SssPage from '../features/site/SssPage'
 import StokPage from '../features/stok/StokPage'
 import BagiscilarPage from '../features/bagisci/BagiscilarPage'
 import Layout from '../shared/components/Layout'
@@ -87,6 +88,7 @@ export default function App() {
       {/* Genel site */}
       <Route element={<PublicSiteLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="sss" element={<SssPage />} />
       </Route>
 
       <Route path="/giris" element={<LoginPage />} />

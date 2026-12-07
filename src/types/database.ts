@@ -20,6 +20,11 @@ export interface Vaka {
   mahalle: string | null
   durum: VakaDurum
   durum_notu: string | null
+  /** 1. formdan hesaplanan ihtiyaç puanı (0–35); panel içi */
+  basvuru_ihtiyac_skoru?: number | null
+  /** 1.+2. form birleşik nihai puan (0–100); yalnız her iki form doluysa */
+  ihtiyac_skoru?: number | null
+  ihtiyac_skoru_detay?: Json | null
   created_at: string
   updated_at: string
 }
@@ -322,6 +327,8 @@ export type Bagisci = {
   isim: string
   soyisim: string
   telefon: string | null
+  vekalet_isim: string
+  vekalet_telefon: string
   tutar: number
   siklik: BagisSiklik
   ek_not: string | null

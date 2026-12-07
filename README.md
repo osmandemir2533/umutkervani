@@ -74,17 +74,19 @@ Umut Kervanı Panel, **iki formlu** yardım sürecini yönetir: ihtiyaç sahibin
 
 | Özellik | Açıklama |
 |--------|---------|
-| **Genel site** | `/#/` — banner, duyurular (çoklu görsel + carousel), bağış (IBAN & hesap adı), iletişim & sosyal medya, başvuru bilgisi; dil TR/EN/AR/FA/UZ; SEO + JSON-LD + `robots.txt` + `sitemap.xml` |
+| **Genel site** | `/#/` — banner, duyurular (çoklu görsel + carousel), bağış (hesap adı, banka adı, IBAN), iletişim & sosyal medya, başvuru bilgisi; dil TR/EN/AR/FA/UZ; SEO + JSON-LD + `robots.txt` + `sitemap.xml`; footer’dan **SSS** (`/#/sss`) |
 | **1. form (herkese açık)** | Muhtaç Başvuru — `/#/basvuru`, giriş yok, zorunlu alan kontrolü + taslak |
 | **2. form (ekip)** | Ev ziyareti tespiti — `/panel/kayit/yeni`, `/panel/kayit/:no/tespit/yeni`, `/panel/kayit/:no/tespit/duzenle`; oturum kullanıcısından otomatik **Vakıf Görevlisi** (düzeltilebilir); 1. form ↔ 2. form 6 ortak alan senkronu |
 | **Panel** | `/#/panel` — kayıt kutuları, 2 kutulu filtreleme (hızlı arama/durum/aciliyet + detaylı çekmece filtreleme & sıralama) |
 | **Stok Takip** | `/#/panel/stok` — yardım kalemleri, birimler (`adet`, `kg`, `litre`, `paket`, `koli`, `cuval`, `takim`, `tl`), giriş/çıkış hareketleri |
-| **Bağışçılarımız** | `/#/panel/bagiscilar` — düzenli/düzensiz bağışçı takibi, son 5 ödeme geçmişi, tüm zamanlar `toplam_bagis`, geciken/ödeyen/hiç ödemeyen filtreleri |
-| **Web site duyurular** | `/#/panel/duyurular` — CRUD, sıra, isteğe bağlı tarih, Storage `site-media`, görsel sıkıştırma |
+| **Bağışçılarımız** | `/#/panel/bagiscilar` — düzenli/düzensiz bağışçı takibi; zorunlu **vekalet kişi** isim + telefon; son 5 ödeme geçmişi, `toplam_bagis`, geciken/ödeyen/hiç ödemeyen filtreleri |
+| **Duyurular** | `/#/panel/duyurular` — CRUD, sıra, isteğe bağlı tarih, Storage `site-media`, görsel sıkıştırma |
+| **SSS** | `/#/sss` — PWA olarak yükleme rehberi + geliştirici iletişim bağlantısı |
 | **Acil 2. form** | Mobil **+** / PC **Yeni Kayıt** → kayınca aynı kayıt no ile boş 1. form (`boş` + tel `5555555555`) |
 | Durum akışı | 1. form detayında **tüm durumlar elle**; 2. form **ilk kayıtta** otomatik Ziyaret edildi (düzenlemede durum değişmez) |
-| Filtreler & Liste PDF | Hızlı filtre (arama, 1. form durum, aciliyet) + Detaylı filtre (mağduriyet, acil ihtiyaç, giyim, eksik eşya, mülkiyet/kira, sağlık, özel durumlar); **Yetim Listesi PDF** ve **Kira & Ev Problemi Listesi PDF** (kişisel bilgileri gizle seçenekli) |
-| Liste kutusu | Renk: ret / durum veya aciliyet · **2. form yoksa sağ üst turuncu üçgen** · özet dilekçe / tespit |
+| Filtreler & Liste PDF | Hızlı filtre (arama, 1. form durum, aciliyet) + Detaylı filtre (mağduriyet, acil ihtiyaç, giyim, eksik eşya, mülkiyet/kira, sağlık, özel durumlar); **Yetim Listesi PDF** ve **Kira & Ev Problemi Listesi PDF** (kişisel bilgileri gizle seçenekli); **İhtiyaç puanı (0–100)** ile sıralama |
+| **İhtiyaç puanı** | `SETUP.sql` sütunları: `basvuru_ihtiyac_skoru` (0–35), `ihtiyac_skoru` (0–100), `ihtiyac_skoru_detay` (jsonb). 1. form max 35 + 2. form max 65; nihai skor yalnız her iki form doluysa; panel kartında ayrı rozet tasarımı; başvuran görmez |
+| Liste kutusu | Renk: ret / durum veya aciliyet · **2. form yoksa sağ üst turuncu üçgen** · puan rozeti · dilekçe (yeşil) · düşünceler (altın) |
 | Telefon | Tam `5XXXXXXXXX`; mükerrer engeli arşivde; yer tutucu `5555555555` mükerrer serbest |
 | Form taslağı | Acil / `?vaka=` / düzenleme: `localStorage`; İptal/Sil 1. basış temizler, 2. basış çıkar + toast |
 | Kayıt silme | `/panel/kayit/:no` **Kaydı sil** → cascade; 2. form detayında sil yok |
@@ -319,7 +321,7 @@ umutKervani/
 | Klasör / dosya | Görev |
 |----------------|--------|
 | `site/*` | Genel site, i18n, duyuru API/CRUD, carousel |
-| `public/logo.webp` (+ `logo.png`) | Site / giriş logosu; favicon PNG; şeffaf arka plan |
+| `public/logo.png` (+ `favicon-48.png`, `favicon-192.png`, `favicon.svg`) | Site logosu + Google/arama için kare favicon’lar |
 | `vaka/VakaListPage.tsx` | Kutular + filtre; 2. form yoksa köşe üçgen |
 | `tespit/TespitFormPage.tsx` | 2. form yeni/düzenle/acil + taslak + İptal/Sil |
 | `tespit/formDraft.ts` | Scoped `localStorage` taslak |
@@ -335,16 +337,19 @@ umutKervani/
 | URL | Sayfa | Not |
 |-----|--------|-----|
 | `/` | Genel site ana sayfa | Banner, duyurular, bağış, iletişim |
+| `/sss` | Sıkça sorulan sorular | PWA yükleme + geliştirici linki |
 | `/basvuru` | **1. form** Muhtaç Başvuru | Herkese açık, giriş yok |
 | `/giris` | Yönetici girişi | → `/panel` |
-| `/panel` | Kayıt kutuları (aile listesi) | Durum + aciliyet filtreleri |
+| `/panel` | Kayıt kutuları (aile listesi) | Durum + aciliyet + ihtiyaç puanı sıralama |
 | `/panel/kayit/:kayitNo` | Kayıt detay — özet + rozetler | Durum değiştirme yok (1. forma git) |
 | `/panel/kayit/:kayitNo/basvuru` | `1. form — Ad` + durum + PDF | Dört durum elle seçilebilir |
 | `/panel/kayit/:kayitNo/basvuru/duzenle` | 1. form düzenle | Korumalı |
 | `/panel/kayit/:kayitNo/tespit` | 2. form detayı + PDF | Korumalı |
 | `/panel/kayit/:kayitNo/tespit/duzenle` | 2. form düzenle | Korumalı |
 | `/panel/kayit/yeni` | 2. form yeni (`?vaka=` veya acil) | Acilde boş 1. form; durum→ziyaret edildi |
-| `/panel/duyurular` | Web site duyuru yönetimi | Korumalı |
+| `/panel/duyurular` | Duyurular yönetimi | Korumalı |
+| `/panel/stok` | Stok takip | Korumalı |
+| `/panel/bagiscilar` | Bağışçılar (+ vekalet kişi) | Korumalı |
 | `*` | 404 | |
 
 Eski `/kayit/...`, `/vaka/...`, `/tespit/...` yolları `/panel/...` altına yönlendirilir.
@@ -647,10 +652,16 @@ Debug: Network → `/rest/v1/vakalar`, `/rpc/submit_muhtac_basvuru`, Auth.
   - Panel aramasına **kayıt no** desteği eklendi (TC ve telefonla karışmaz).
   - Ana sayfada duyuru yoksa hero banner'daki duyuru alanı gizlenir.
   - **Stok takip (`/#/panel/stok`):** `SETUP.sql`'den bağımsız `supabase/migrations/001_stok_takip.sql` migration'ı ile `stok_urunleri` tablosu (Ürün ismi, Tip: **Adet / TL**, Miktar, Ek bilgi) eklendi. En üstte sabit ürün ismi araması, **`+ Stok bilgi ekle`** formu ve satır içi hızlı `−/+`, **Güncelle**, **Sil** işlemleri bulunur.
-  - **Bağışçılarımız (`/#/panel/bagiscilar`):** `SETUP.sql`'den bağımsız `supabase/migrations/002_bagiscilar.sql` migration'ı ile `bagiscilar` tablosu (İsim, Soyisim, 10 haneli Telefon `5XXXXXXXXX`, Düzenli tutar, Yatırma sıklığı: `1 dakika (test)` / `1–3 haftada bir` / `1–2–3–6 ayda bir` / `1 senede bir` / `Karışık`, Ek not, `odeme_tarihleri: { tarih, tutar }[]`) eklendi. Tik yanında **Sabit tutar / Farklı tutar** seçimi, sıklığa göre otomatik dönem ve gecikme takibi (`✓ Bağış yapmıştır` / `✕ Bağış yapmamıştır` + `! Bağış tarihi gecikti, bağışçıya bildirin`), en fazla son 5 bağış geçmişi (tarih + tutar) ve **Toplam yapılan bağış** özeti, arama/filtreler ve satır içi güncelleme/silme bulunur.
+  - **Bağışçılarımız (`/#/panel/bagiscilar`):** `002_bagiscilar.sql` — isim/soyisim/telefon + zorunlu **vekalet_isim / vekalet_telefon**, düzenli tutar, sıklık, ödeme geçmişi, gecikme takibi.
   - `supabase/ORNEK_VERI.sql` 24 farklı senaryo ile güncellendi.
+- **v1.2.0 — SSS, SEO, ihtiyaç puanı, bağış banka bilgisi:**
+  - Footer hızlı erişimde altın renkli **SSS** → `/#/sss` (PWA yükleme adımları + geliştirici iletişim linki; accordion varsayılan kapalı, sayfa üstten açılır).
+  - Bağış bölümünde **Banka adı: Vakıf Katılım Bankası**; IBAN kutusu mobilde tek satırda okunaklı.
+  - Google meta açıklama + `favicon-48.png` / `favicon-192.png` (arama sonucu logosu için).
+  - Panel menü adı **Duyurular**; kayıt kartında ihtiyaç puanı koyu rozet, dilekçe yeşil şerit, düşünceler altın şerit.
+  - `SETUP.sql` içinde `basvuru_ihtiyac_skoru`, `ihtiyac_skoru`, `ihtiyac_skoru_detay` (sıfır kurulum yeterli; ayrı `003` migration yok).
 
-> **⚠️ Canlı veritabanı & `SETUP.sql` kuralı:** `supabase/SETUP.sql` canlı kullanım için **son temel şema** olarak tamamlanmıştır (`DROP ... CASCADE` içerir). Canlıya geçip gerçek veriler girildikten sonra `SETUP.sql` **tekrar çalıştırılmamalıdır**; ileride yeni özellik/alan eklenirse mevcut veriyi koruyan ayrı `ALTER TABLE` / yeni tablo migration SQL dosyaları oluşturulmalıdır.
+> **⚠️ Canlı veritabanı & `SETUP.sql` kuralı:** `supabase/SETUP.sql` sıfır kurulum için **son temel şema**dır (`DROP ... CASCADE` içerir; ihtiyaç puanı sütunları dahil). Canlı veri varken tekrar çalıştırmayın. Stok/bağışçı için `001` / `002` migration’ları ayrıdır.
 
 ---
 

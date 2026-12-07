@@ -82,6 +82,13 @@ export async function createPlaceholderVakaBasvuru(input: Input): Promise<{
     }
   }
 
+  try {
+    const { persistVakaIhtiyacSkoru } = await import('./persistIhtiyacSkoru')
+    await persistVakaIhtiyacSkoru(vakaId)
+  } catch {
+    /* skor yazılamasa oluşturmayı engelleme */
+  }
+
   return { vakaId, kayitNo: savedKayit, error: null }
 }
 

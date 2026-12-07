@@ -328,6 +328,12 @@ export default function PublicSiteLayout() {
               >
                 {t('navIletisim')}
               </button>
+              <Link
+                to="/sss"
+                className="w-full rounded-full bg-[#e8d5a3] px-3.5 py-2.5 text-center text-sm font-bold text-[var(--uk-green-dark)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#f0e4c0]"
+              >
+                {t('navSss')}
+              </Link>
             </div>
           </div>
         </div>

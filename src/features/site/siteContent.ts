@@ -70,6 +70,7 @@ export const SAMPLE_DUYURULAR: SiteDuyuru[] = [
 
 export const BAGIS_PLACEHOLDER = {
   hesapAdi: 'BALIKESİR UMUT KERVANI EĞİTİM KÜLTÜR YARDIMLAŞMA VE DAYANIŞMA DERNEĞİ',
+  bankaAdi: 'Vakıf Katılım Bankası',
   iban: 'TR59 0021 0000 0010 7748 3000 01',
 }
 

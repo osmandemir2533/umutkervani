@@ -48,6 +48,8 @@ export default function BagiscilarPage() {
   const [newIsim, setNewIsim] = useState('')
   const [newSoyisim, setNewSoyisim] = useState('')
   const [newTelefon, setNewTelefon] = useState('')
+  const [newVekaletIsim, setNewVekaletIsim] = useState('')
+  const [newVekaletTelefon, setNewVekaletTelefon] = useState('')
   const [newTutar, setNewTutar] = useState('')
   const [newSiklik, setNewSiklik] = useState<BagisSiklik>('ayda_bir')
   const [newEkNot, setNewEkNot] = useState('')
@@ -58,6 +60,8 @@ export default function BagiscilarPage() {
   const [editIsim, setEditIsim] = useState('')
   const [editSoyisim, setEditSoyisim] = useState('')
   const [editTelefon, setEditTelefon] = useState('')
+  const [editVekaletIsim, setEditVekaletIsim] = useState('')
+  const [editVekaletTelefon, setEditVekaletTelefon] = useState('')
   const [editTutar, setEditTutar] = useState('')
   const [editSiklik, setEditSiklik] = useState<BagisSiklik>('ayda_bir')
   const [editEkNot, setEditEkNot] = useState('')
@@ -144,10 +148,20 @@ export default function BagiscilarPage() {
     const isim = newIsim.trim()
     const soyisim = newSoyisim.trim()
     const telRaw = newTelefon.trim()
+    const vekaletIsim = newVekaletIsim.trim()
+    const vekaletTelRaw = newVekaletTelefon.trim()
     const isKarisik = newSiklik === 'karisik'
     const tutarNum = isKarisik ? 0 : Number(String(newTutar).replace(',', '.'))
     if (!isim || !soyisim) {
       notify('İsim ve soyisim zorunludur.', 'error')
+      return
+    }
+    if (!vekaletIsim) {
+      notify('Vekalet edilecek kişi ismi zorunludur.', 'error')
+      return
+    }
+    if (!vekaletTelRaw || !isValidMobilePhone(vekaletTelRaw)) {
+      notify(`Vekalet telefonu: ${PHONE_FORMAT_HINT}`, 'error')
       return
     }
     if (telRaw && !isValidMobilePhone(telRaw)) {
@@ -165,6 +179,8 @@ export default function BagiscilarPage() {
         isim,
         soyisim,
         telefon: telRaw ? normalizePhoneForStore(telRaw) : null,
+        vekalet_isim: vekaletIsim,
+        vekalet_telefon: normalizePhoneForStore(vekaletTelRaw),
         tutar: tutarNum,
         siklik: newSiklik,
         ek_not: newEkNot.trim() || null,
@@ -187,6 +203,8 @@ export default function BagiscilarPage() {
     setNewIsim('')
     setNewSoyisim('')
     setNewTelefon('')
+    setNewVekaletIsim('')
+    setNewVekaletTelefon('')
     setNewTutar('')
     setNewSiklik('ayda_bir')
     setNewEkNot('')
@@ -199,6 +217,8 @@ export default function BagiscilarPage() {
     setEditIsim(item.isim)
     setEditSoyisim(item.soyisim)
     setEditTelefon(clampPhoneInput(item.telefon ?? ''))
+    setEditVekaletIsim(item.vekalet_isim ?? '')
+    setEditVekaletTelefon(clampPhoneInput(item.vekalet_telefon ?? ''))
     setEditTutar(item.siklik === 'karisik' ? '' : String(item.tutar ?? 0))
     setEditSiklik(item.siklik)
     setEditEkNot(item.ek_not ?? '')
@@ -208,10 +228,20 @@ export default function BagiscilarPage() {
     const isim = editIsim.trim()
     const soyisim = editSoyisim.trim()
     const telRaw = editTelefon.trim()
+    const vekaletIsim = editVekaletIsim.trim()
+    const vekaletTelRaw = editVekaletTelefon.trim()
     const isKarisik = editSiklik === 'karisik'
     const tutarNum = isKarisik ? 0 : Number(String(editTutar).replace(',', '.'))
     if (!isim || !soyisim) {
       notify('İsim ve soyisim boş bırakılamaz.', 'error')
+      return
+    }
+    if (!vekaletIsim) {
+      notify('Vekalet edilecek kişi ismi zorunludur.', 'error')
+      return
+    }
+    if (!vekaletTelRaw || !isValidMobilePhone(vekaletTelRaw)) {
+      notify(`Vekalet telefonu: ${PHONE_FORMAT_HINT}`, 'error')
       return
     }
     if (telRaw && !isValidMobilePhone(telRaw)) {
@@ -229,6 +259,8 @@ export default function BagiscilarPage() {
         isim,
         soyisim,
         telefon: telRaw ? normalizePhoneForStore(telRaw) : null,
+        vekalet_isim: vekaletIsim,
+        vekalet_telefon: normalizePhoneForStore(vekaletTelRaw),
         tutar: tutarNum,
         siklik: editSiklik,
         ek_not: editEkNot.trim() || null,
@@ -467,6 +499,36 @@ export default function BagiscilarPage() {
             </label>
             <label className="block space-y-1">
               <span className="text-sm font-medium text-[var(--uk-ink)]">
+                Vekalet kişi ismi <span className="text-[var(--uk-danger)]">*</span>
+              </span>
+              <input
+                className="uk-input"
+                value={newVekaletIsim}
+                onChange={(e) => setNewVekaletIsim(e.target.value)}
+                placeholder="Ulaşılamazsa aranacak kişi"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-sm font-medium text-[var(--uk-ink)]">
+                Vekalet kişi telefonu <span className="text-[var(--uk-danger)]">*</span>
+              </span>
+              <input
+                className="uk-input"
+                inputMode="numeric"
+                maxLength={10}
+                value={newVekaletTelefon}
+                onChange={(e) => setNewVekaletTelefon(clampPhoneInput(e.target.value))}
+                placeholder="5395555555"
+              />
+              <span className="block text-[11px] text-[var(--uk-muted)]">{PHONE_FORMAT_HINT}</span>
+              {phoneInputWarning(newVekaletTelefon) && (
+                <span className="block text-xs font-semibold text-[var(--uk-danger)]">
+                  {phoneInputWarning(newVekaletTelefon)}
+                </span>
+              )}
+            </label>
+            <label className="block space-y-1">
+              <span className="text-sm font-medium text-[var(--uk-ink)]">
                 Yatırma sıklığı <span className="text-[var(--uk-danger)]">*</span>
               </span>
               <select
@@ -597,6 +659,34 @@ export default function BagiscilarPage() {
                       </label>
                       <label className="block space-y-1">
                         <span className="text-xs font-semibold text-[var(--uk-muted)]">
+                          Vekalet kişi ismi *
+                        </span>
+                        <input
+                          className="uk-input"
+                          value={editVekaletIsim}
+                          onChange={(e) => setEditVekaletIsim(e.target.value)}
+                        />
+                      </label>
+                      <label className="block space-y-1">
+                        <span className="text-xs font-semibold text-[var(--uk-muted)]">
+                          Vekalet kişi telefonu *
+                        </span>
+                        <input
+                          className="uk-input"
+                          inputMode="numeric"
+                          maxLength={10}
+                          value={editVekaletTelefon}
+                          onChange={(e) => setEditVekaletTelefon(clampPhoneInput(e.target.value))}
+                          placeholder="5395555555"
+                        />
+                        {phoneInputWarning(editVekaletTelefon) && (
+                          <span className="block text-xs font-semibold text-[var(--uk-danger)]">
+                            {phoneInputWarning(editVekaletTelefon)}
+                          </span>
+                        )}
+                      </label>
+                      <label className="block space-y-1">
+                        <span className="text-xs font-semibold text-[var(--uk-muted)]">
                           Yatırma sıklığı *
                         </span>
                         <select
@@ -675,19 +765,36 @@ export default function BagiscilarPage() {
                             {siklikLabel(item.siklik)}
                           </span>
                         </div>
-                        {(item.telefon || item.ek_not) && (
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--uk-muted)]">
-                            {item.telefon && (
-                              <a
-                                href={`tel:0${item.telefon.replace(/\D/g, '')}`}
-                                className="font-mono font-semibold text-[var(--uk-green)] hover:underline"
-                              >
-                                {item.telefon}
-                              </a>
-                            )}
-                            {item.ek_not && <span className="break-words">{item.ek_not}</span>}
-                          </div>
-                        )}
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--uk-muted)]">
+                          {item.telefon && (
+                            <a
+                              href={`tel:0${item.telefon.replace(/\D/g, '')}`}
+                              className="font-mono font-semibold text-[var(--uk-green)] hover:underline"
+                            >
+                              {item.telefon}
+                            </a>
+                          )}
+                          {(item.vekalet_isim || item.vekalet_telefon) && (
+                            <span>
+                              Vekalet:{' '}
+                              <strong className="text-[var(--uk-ink)]">
+                                {item.vekalet_isim || '—'}
+                              </strong>
+                              {item.vekalet_telefon ? (
+                                <>
+                                  {' · '}
+                                  <a
+                                    href={`tel:0${item.vekalet_telefon.replace(/\D/g, '')}`}
+                                    className="font-mono font-semibold text-[var(--uk-green)] hover:underline"
+                                  >
+                                    {item.vekalet_telefon}
+                                  </a>
+                                </>
+                              ) : null}
+                            </span>
+                          )}
+                          {item.ek_not && <span className="break-words">{item.ek_not}</span>}
+                        </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:items-center">

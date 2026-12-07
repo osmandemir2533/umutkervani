@@ -11,6 +11,7 @@ import {
   tespitPath,
   tespitYeniForKayitPath,
 } from '../../shared/utils/kayitPath'
+import { ihtiyacSeviyeLabel } from '../../shared/utils/ihtiyacSkoru'
 import { formatTl, netBakiye } from '../../shared/utils/money'
 import { explainSupabaseError } from '../../shared/utils/supabaseError'
 import type { BasvuruFormu, TespitFormu, Vaka } from '../../types/database'
@@ -321,18 +322,37 @@ export default function VakaDetailPage() {
                 {tespit.dusunceler?.trim() || '—'}
               </p>
             </div>
+            {typeof vaka.ihtiyac_skoru === 'number' ? (
+              <div className="rounded-[1.1rem] border-2 border-[color-mix(in_srgb,var(--uk-green)_45%,transparent)] bg-[color-mix(in_srgb,var(--uk-green)_10%,var(--uk-surface))] p-3.5 sm:p-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-[var(--uk-green)]">
+                  Aile Mağduriyet / Acil İhtiyaç Puanı
+                </p>
+                <p className="mt-1 font-brand text-3xl font-extrabold text-[var(--uk-green)]">
+                  {vaka.ihtiyac_skoru}
+                  <span className="ml-1 text-base font-bold text-[var(--uk-muted)]">/ 100</span>
+                </p>
+                <p className="mt-1 text-sm font-semibold text-[var(--uk-ink)]">
+                  {ihtiyacSeviyeLabel(vaka.ihtiyac_skoru)}
+                </p>
+                <p className="mt-1 text-xs text-[var(--uk-muted)]">
+                  1. form: {vaka.basvuru_ihtiyac_skoru ?? '—'} / 35 · 2. form:{' '}
+                  {typeof vaka.basvuru_ihtiyac_skoru === 'number'
+                    ? Math.max(0, vaka.ihtiyac_skoru - vaka.basvuru_ihtiyac_skoru)
+                    : '—'}{' '}
+                  / 65 · Bant: 70+ kritik · 55+ yüksek · 40+ öncelikli · 25+ orta
+                </p>
+              </div>
+            ) : (
+              <p className="text-xs text-[var(--uk-muted)]">
+                İhtiyaç puanı henüz hesaplanmadı. 1. veya 2. formu kaydedince otomatik oluşur.
+              </p>
+            )}
             <p className="text-xs font-bold uppercase tracking-wide text-[var(--uk-muted)]">Özet</p>
             <dl>
               <Row label="Kayıt no" value={formatKayitNo(tespit.kayit_no)} />
               <Row label="Ad soyad" value={tespit.adi_soyadi} />
-              <Row label="TC" value={tespit.tc_kimlik} />
               <Row label="Mahalle" value={tespit.mahalle} />
               <Row label="Telefon" value={tespit.telefon} />
-              <Row
-                label="Görüşülen"
-                value={`${tespit.gorusulen_kisi || '—'} (${tespit.gorusulen_yakinlik || '—'})`}
-              />
-              <Row label="Adres durumu" value={tespit.adres_durumu} />
               <Row label="Vakıf görevlisi" value={tespit.vakif_gorevlisi} />
               <Row label="Tespit tarihi" value={tespit.tespit_tarihi} />
               <Row label="Net bakiye" value={net != null ? formatTl(net) : null} />

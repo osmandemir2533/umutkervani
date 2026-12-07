@@ -40,6 +40,8 @@ export type VakaListItem = Vaka & {
 export type DetailedSortKey =
   | 'aciliyet_asc'
   | 'aciliyet_desc'
+  | 'ihtiyac_desc'
+  | 'ihtiyac_asc'
   | 'newest'
   | 'oldest'
   | 'kira_desc'
@@ -253,6 +255,25 @@ export function applyDetailedFilterAndSort(
         const ka = Number(ta?.kira_tutari ?? 0)
         const kb = Number(tb?.kira_tutari ?? 0)
         if (ka !== kb) return ka - kb
+        return timeB - timeA
+      }
+      case 'ihtiyac_desc': {
+        // Skoru olmayanlar (yalnız 1. form) en sonda
+        const sa = a.ihtiyac_skoru
+        const sb = b.ihtiyac_skoru
+        if (sa == null && sb == null) return timeB - timeA
+        if (sa == null) return 1
+        if (sb == null) return -1
+        if (sb !== sa) return sb - sa
+        return timeB - timeA
+      }
+      case 'ihtiyac_asc': {
+        const sa = a.ihtiyac_skoru
+        const sb = b.ihtiyac_skoru
+        if (sa == null && sb == null) return timeB - timeA
+        if (sa == null) return 1
+        if (sb == null) return -1
+        if (sa !== sb) return sa - sb
         return timeB - timeA
       }
       case 'newest':

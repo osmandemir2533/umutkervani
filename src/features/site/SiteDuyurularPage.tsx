@@ -235,10 +235,10 @@ export default function SiteDuyurularPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--uk-muted)]">
-            Web sitesi
+            Panel
           </p>
           <h1 className="font-brand text-2xl font-bold text-[var(--uk-ink)] sm:text-3xl">
-            Web site duyuruları
+            Duyurular
           </h1>
           <p className="mt-1 text-sm text-[var(--uk-muted)]">
             {items.length}/{DUYURU_MAX_COUNT} duyuru · {DUYURU_IMAGE_HINT}

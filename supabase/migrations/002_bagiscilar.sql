@@ -14,6 +14,9 @@ create table public.bagiscilar (
   isim text not null,
   soyisim text not null,
   telefon text,
+  -- Bağışçıya ulaşılamazsa aranacak vekalet kişisi (zorunlu)
+  vekalet_isim text not null,
+  vekalet_telefon text not null,
   tutar numeric not null default 0 check (tutar >= 0),
   siklik text not null default 'ayda_bir' check (
     siklik in (

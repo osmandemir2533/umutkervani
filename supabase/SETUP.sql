@@ -39,6 +39,12 @@ create table public.vakalar (
   durum text not null default 'incelenecek'
     check (durum in ('incelenecek', 'ziyaret_edilecek', 'ziyaret_edildi', 'ret')),
   durum_notu text,
+  -- İhtiyaç puanı (panel içi; 1. form 0–35, nihai 0–100 yalnız 1.+2. form doluysa)
+  basvuru_ihtiyac_skoru integer
+    check (basvuru_ihtiyac_skoru is null or (basvuru_ihtiyac_skoru >= 0 and basvuru_ihtiyac_skoru <= 35)),
+  ihtiyac_skoru integer
+    check (ihtiyac_skoru is null or (ihtiyac_skoru >= 0 and ihtiyac_skoru <= 100)),
+  ihtiyac_skoru_detay jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -51,6 +57,7 @@ create index vakalar_durum_idx on public.vakalar (durum);
 create index vakalar_created_at_idx on public.vakalar (created_at desc);
 create index vakalar_adi_idx on public.vakalar (adi_soyadi);
 create index vakalar_tc_idx on public.vakalar (tc_kimlik);
+create index vakalar_ihtiyac_skoru_idx on public.vakalar (ihtiyac_skoru desc nulls last);
 
 -- -----------------------------------------------------------------------------
 -- 1b) BAŞVURU TELEFON ARŞİVİ — kayıt silinse bile mükerrer engeli kalır

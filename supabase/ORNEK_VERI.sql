@@ -1,22 +1,46 @@
 -- =============================================================================
--- Umut Kervanı — Kapsamlı Örnek Veri (24 Farklı Senaryo: Vaka + 1. Form + 2. Form)
+-- Umut Kervanı — Kapsamlı Örnek Veri (v1.3 — 30 senaryo + stok + bağışçı)
 -- =============================================================================
 -- Kullanım:
---   1) Önce supabase/SETUP.sql çalışmış olmalıdır.
---   2) Supabase SQL Editor > bu dosyanın tamamını yapıştırıp Run'a basın.
---   3) Panelde 24 farklı vaka kutusu (tüm durumlar, aciliyetler, giyim bedenleri,
---      eksik eşya/ev eşyası, kira/ev problemi, tek 1. form ve 1.+2. form) görünür.
+--   1) supabase/SETUP.sql çalışmış olmalı.
+--   2) İsteğe bağlı: SITE_DUYURULAR.sql, migrations/001_stok_takip.sql,
+--      migrations/002_bagiscilar.sql (stok/bağışçı örnekleri için).
+--   3) Supabase SQL Editor > bu dosyanın tamamını yapıştırıp Run.
+--
+-- İçerik:
+--   - 30 aile kaydı (ORNEK-20261201-100001 … 100030)
+--   - 1–10: yalnız 1. form (incelenecek / ziyaret_edilecek) → basvuru_ihtiyac_skoru
+--   - 11–30: 1. + 2. form → basvuru_ihtiyac_skoru + ihtiyac_skoru (0–100)
+--   - giyim_bedenleri, kira_ev_problemi, tıbbi alanlar, filtre senaryoları
+--   - Örnek stok kalemleri + bağışçılar (vekalet kişi dahil)
 --
 -- Notlar:
---   - Telefonlar: 5301000001 .. 5301000024 (10 hane, başında 0 yok).
---   - Tekrar çalıştırıldığında önceki ORNEK-% kayıtları ve bu demo telefonları
---     temizlenip yeniden oluşturulur (gerçek kayıtlarınıza dokunmaz).
---   - Durumlar: incelenecek (5) · ziyaret_edilecek (5) · ziyaret_edildi (13) · ret (1)
---   - Aciliyetler (2. form): acil (4) · yuksek (4) · orta (3) · dusuk (3)
+--   - Telefonlar: 5301000001–024 ve 532–537… (ekstra 25–30)
+--   - Tekrar çalışınca yalnız ORNEK-* / demo telefon / ORNEK etiketli
+--     stok-bağışçı satırları silinir; gerçek verilere dokunulmaz.
+--   - Panele ilk girişte skorlar algoritma sürümüne göre yeniden hesaplanabilir.
 -- =============================================================================
 
 delete from public.vakalar where kayit_no like 'ORNEK-%';
-delete from public.basvuru_telefonlari where telefon like '53010000%';
+delete from public.basvuru_telefonlari
+  where telefon like '53010000%'
+     or telefon like '53210000%'
+     or telefon like '53310000%'
+     or telefon like '53410000%'
+     or telefon like '53510000%'
+     or telefon like '53610000%'
+     or telefon like '53710000%';
+
+-- Stok / bağışçı örnekleri (tablolar yoksa hata vermemesi için conditional)
+do $$
+begin
+  if to_regclass('public.stok_urunleri') is not null then
+    delete from public.stok_urunleri where ek_bilgi = 'ORNEK';
+  end if;
+  if to_regclass('public.bagiscilar') is not null then
+    delete from public.bagiscilar where ek_not = 'ORNEK';
+  end if;
+end $$;
 
 -- =============================================================================
 -- BÖLÜM A: İNCELENECEK (1–5) — Sadece 1. Form (Yeni Başvurular)
@@ -1279,3 +1303,94 @@ select
   'Belediye tarafından tahsis edilen evde kalıyorlar. Yetim çocuğun göz ameliyatı için destek gerekli.',
   2, 'Osman Demir', current_date - 1
 from b;
+
+-- =============================================================================
+-- BÖLÜM Z: İhtiyaç puanı sütunları (SETUP.sql)
+-- =============================================================================
+-- Skorlar panel açılınca `ihtiyacSkoru.ts` (sürüm 2) ile form verisinden
+-- otomatik hesaplanır. Burada skorları boş bırakıp backfill’i tetikliyoruz.
+--   • 1–10  → yalnız 1. form → basvuru_ihtiyac_skoru dolar, ihtiyac_skoru null kalır
+--   • 11–30 → 1.+2. form → nihai ihtiyac_skoru (0–100) + detay yazılır
+
+update public.vakalar
+set
+  basvuru_ihtiyac_skoru = null,
+  ihtiyac_skoru = null,
+  ihtiyac_skoru_detay = '{}'::jsonb
+where kayit_no like 'ORNEK-%';
+
+-- =============================================================================
+-- Örnek stok (001_stok_takip.sql gerekir)
+-- =============================================================================
+do $$
+begin
+  if to_regclass('public.stok_urunleri') is null then
+    raise notice 'stok_urunleri yok — 001_stok_takip.sql atlandı';
+    return;
+  end if;
+
+  insert into public.stok_urunleri (urun_adi, adet, birim, ek_bilgi) values
+    ('Gıda kolisi (standart)', 48, 'koli', 'ORNEK'),
+    ('Pirinç', 120, 'kg', 'ORNEK'),
+    ('Ayçiçek yağı', 60, 'litre', 'ORNEK'),
+    ('Bebek bezi (paket)', 35, 'paket', 'ORNEK'),
+    ('Battaniye', 22, 'adet', 'ORNEK'),
+    ('Okul kırtasiye seti', 40, 'takim', 'ORNEK'),
+    ('Nakdi yardım havuzu', 15000, 'tl', 'ORNEK');
+end $$;
+
+-- =============================================================================
+-- Örnek bağışçılar + vekalet (002_bagiscilar.sql gerekir)
+-- =============================================================================
+do $$
+begin
+  if to_regclass('public.bagiscilar') is null then
+    raise notice 'bagiscilar yok — 002_bagiscilar.sql atlandı';
+    return;
+  end if;
+
+  insert into public.bagiscilar (
+    isim, soyisim, telefon, vekalet_isim, vekalet_telefon,
+    tutar, siklik, ek_not, odeme_tarihleri, toplam_bagis
+  ) values
+  (
+    'Mehmet', 'Öztürk', '5321112233',
+    'Ayşe Öztürk', '5321112244',
+    1000, 'ayda_bir', 'ORNEK',
+    jsonb_build_array(
+      jsonb_build_object('tarih', (current_date - 5)::text, 'tutar', 1000),
+      jsonb_build_object('tarih', (current_date - 35)::text, 'tutar', 1000)
+    ),
+    5000
+  ),
+  (
+    'Fatma', 'Kaya', '5332223344',
+    'Ali Kaya', '5332223355',
+    500, 'iki_haftada_bir', 'ORNEK',
+    jsonb_build_array(
+      jsonb_build_object('tarih', (current_date - 3)::text, 'tutar', 500)
+    ),
+    2500
+  ),
+  (
+    'Hasan', 'Demir', '5343334455',
+    'Zeynep Demir', '5343334466',
+    2000, 'karisik', 'ORNEK',
+    jsonb_build_array(
+      jsonb_build_object('tarih', (current_date - 40)::text, 'tutar', 1500),
+      jsonb_build_object('tarih', (current_date - 100)::text, 'tutar', 2000)
+    ),
+    8000
+  ),
+  (
+    'Elif', 'Şahin', '5354445566',
+    'Murat Şahin', '5354445577',
+    750, 'uc_ayda_bir', 'ORNEK',
+    '[]'::jsonb,
+    0
+  );
+end $$;
+
+-- Özet kontrol (isteğe bağlı)
+-- select kayit_no, durum, basvuru_ihtiyac_skoru, ihtiyac_skoru
+-- from public.vakalar where kayit_no like 'ORNEK-%' order by kayit_no;

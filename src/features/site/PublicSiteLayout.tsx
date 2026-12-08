@@ -8,19 +8,7 @@ import PublicTopBar from './PublicTopBar'
 import { useLocale } from './i18n'
 import { SITE_LEGAL_NAME, SITE_LOGO_DARK_SRC, SITE_LOGO_SRC, SITE_NAME } from './siteContent'
 import { useTheme } from '../../shared/theme/ThemeContext'
-
-function scrollToId(id: string) {
-  if (id === 'banner') {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-    return
-  }
-  const el = document.getElementById(id)
-  if (!el) return
-  const header = document.querySelector('header')
-  const headerH = header ? header.getBoundingClientRect().height : 80
-  const y = el.getBoundingClientRect().top + window.scrollY - headerH - 8
-  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' })
-}
+import { scrollToSection } from './scrollToSection'
 
 function LogoMark({
   className = 'h-10 w-auto sm:h-12 md:h-13',
@@ -93,14 +81,14 @@ export default function PublicSiteLayout() {
     setMenuOpen(false)
     if (location.pathname === '/' || location.pathname === '') {
       if (wasMenuOpen) {
-        window.setTimeout(() => scrollToId(id), 80)
+        window.setTimeout(() => scrollToSection(id), 80)
       } else {
-        scrollToId(id)
+        scrollToSection(id)
       }
       return
     }
     window.location.hash = '#/'
-    window.setTimeout(() => scrollToId(id), 120)
+    window.setTimeout(() => scrollToSection(id), 120)
   }
 
   return (
@@ -136,14 +124,24 @@ export default function PublicSiteLayout() {
 
             <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Site menüsü">
               {NAV.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onNav(item.id)}
-                  className="cursor-pointer rounded-full px-3.5 py-2 text-sm font-semibold text-[var(--uk-ink)]/80 transition duration-200 hover:-translate-y-0.5 hover:bg-[var(--uk-green)]/12 hover:text-[var(--uk-green)]"
-                >
-                  {item.label}
-                </button>
+                <span key={item.id} className="contents">
+                  <button
+                    type="button"
+                    onClick={() => onNav(item.id)}
+                    className="cursor-pointer rounded-full px-3.5 py-2 text-sm font-semibold text-[var(--uk-ink)]/80 transition duration-200 hover:-translate-y-0.5 hover:bg-[var(--uk-green)]/12 hover:text-[var(--uk-green)]"
+                  >
+                    {item.label}
+                  </button>
+                  {item.id === 'basvuru-bilgi' ? (
+                    <button
+                      type="button"
+                      onClick={() => navigate('/sss')}
+                      className="cursor-pointer rounded-full px-3.5 py-2 text-sm font-semibold text-[var(--uk-ink)]/80 transition duration-200 hover:-translate-y-0.5 hover:bg-[var(--uk-green)]/12 hover:text-[var(--uk-green)]"
+                    >
+                      {t('navSss')}
+                    </button>
+                  ) : null}
+                </span>
               ))}
             </nav>
 
@@ -236,14 +234,27 @@ export default function PublicSiteLayout() {
             <div className="border-t border-[var(--uk-green)]/10 bg-[var(--uk-sand)] px-4 py-3 xl:hidden">
               <div className="mx-auto flex max-w-6xl flex-col gap-1">
                 {NAV.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => onNav(item.id)}
-                    className="rounded-xl px-3 py-3 text-left text-sm font-semibold transition hover:bg-white/70"
-                  >
-                    {item.label}
-                  </button>
+                  <span key={item.id} className="contents">
+                    <button
+                      type="button"
+                      onClick={() => onNav(item.id)}
+                      className="rounded-xl px-3 py-3 text-left text-sm font-semibold transition hover:bg-white/70"
+                    >
+                      {item.label}
+                    </button>
+                    {item.id === 'basvuru-bilgi' ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false)
+                          navigate('/sss')
+                        }}
+                        className="rounded-xl px-3 py-3 text-left text-sm font-semibold transition hover:bg-white/70"
+                      >
+                        {t('navSss')}
+                      </button>
+                    ) : null}
+                  </span>
                 ))}
                 {user ? (
                   <div className="mt-2 space-y-1.5 border-t border-[var(--uk-green)]/10 pt-3">

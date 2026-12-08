@@ -1,5 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { Reveal } from '../../shared/components/Reveal'
+import { ILETISIM, SITE_LEGAL_NAME, SITE_NAME } from './siteContent'
+import { goHomeAndScrollTo } from './scrollToSection'
 
 type AccordionItem = {
   id: string
@@ -72,8 +75,25 @@ function Accordion({
   open: boolean
   onToggle: () => void
 }) {
+  const boxRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open || !boxRef.current) return
+    const el = boxRef.current
+    const t = window.setTimeout(() => {
+      const sticky = document.querySelector('.uk-public .sticky')
+      const headerH = sticky ? sticky.getBoundingClientRect().height : 80
+      const y = el.getBoundingClientRect().top + window.scrollY - headerH - 8
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' })
+    }, 80)
+    return () => window.clearTimeout(t)
+  }, [open])
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--uk-green)]/15 bg-[var(--uk-surface)]">
+    <div
+      ref={boxRef}
+      className="overflow-hidden rounded-2xl border border-[var(--uk-green)]/15 bg-[var(--uk-surface)]"
+    >
       <button
         type="button"
         onClick={onToggle}
@@ -117,7 +137,144 @@ export default function SssPage() {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
   }, [])
 
+  function goToBagisSection(e: MouseEvent<HTMLAnchorElement>) {
+    e.preventDefault()
+    // Header’daki “Bağış Yap” ile aynı davranış
+    goHomeAndScrollTo('bagis')
+  }
+
   const items: AccordionItem[] = [
+    {
+      id: 'biz-kimiz',
+      title: 'Biz kimiz?',
+      body: (
+        <div className="space-y-3 text-[var(--uk-muted)]">
+          <p>
+            <strong className="text-[var(--uk-ink)]">{SITE_NAME}</strong>, Balıkesir’de faaliyet
+            gösteren bir insani yardım ve eğitim-kültür derneğidir. Resmî adımız{' '}
+            <strong className="text-[var(--uk-ink)]">{SITE_LEGAL_NAME}</strong> çerçevesinde;
+            ihtiyaç sahibi ailelere gıda, giyim, nakdi destek, eğitim ve benzeri yardımlarla
+            ulaşmaya çalışırız.
+          </p>
+          <p>
+            Çalışmalarımız <strong className="text-[var(--uk-ink)]">Balıkesir özelinde</strong>{' '}
+            yürütülür: başvuruları dinler, gerekirse ev ziyaretiyle ihtiyaçları yerinde tespit
+            eder, hayırseverlerle ihtiyaç sahipleri arasında dayanışma köprüsü kurarız. Amaç;
+            Allah rızası için her ihtiyaç sahibine el uzatmak, gönülleri ferahlatmak ve ümmetin
+            kardeşliğini yaşatmaktır.
+          </p>
+          <p>
+            Ulusal Umut Kervanı ailesinin bir parçası olarak aynı hayır niyetiyle; yerel ihtiyaçlara
+            hızlı ve düzenli cevap vermeyi hedefleriz.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: 'basvuru',
+      title: 'Muhtaç başvuru formu nedir, nasıl başvururum?',
+      body: (
+        <div className="space-y-3 text-[var(--uk-muted)]">
+          <p>
+            Muhtaç başvuru formu; Balıkesir’de yardım talebinde bulunmak isteyen kişilerin kişisel
+            ve ihtiyaç bilgilerini derneğimize ilettiği çevrimiçi formdur. Formu doldurduktan sonra
+            ekibimiz başvuruyu inceler; gerektiğinde saha ziyareti planlanır.
+          </p>
+          <p>
+            Başvurmak için aşağıdaki bağlantıyı kullanabilirsiniz:
+          </p>
+          <p>
+            <Link
+              to="/basvuru"
+              className="font-semibold text-[var(--uk-green)] underline underline-offset-2"
+            >
+              Muhtaç başvuru formuna git →
+            </Link>
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: 'iletisim-sorun',
+      title: 'Bir sorunum var; kime ulaşayım?',
+      body: (
+        <div className="space-y-3 text-[var(--uk-muted)]">
+          <p>
+            Yardım süreci, başvuru durumu veya dernek işleyişiyle ilgili sorularınız için dernek
+            yetkilisiyle iletişime geçebilirsiniz.
+          </p>
+          <p>
+            <strong className="text-[var(--uk-ink)]">Yetkili:</strong> Mehdi Demir
+            <br />
+            <strong className="text-[var(--uk-ink)]">Telefon:</strong>{' '}
+            <a
+              href={`tel:${ILETISIM.telefon.replace(/\s/g, '')}`}
+              className="font-semibold text-[var(--uk-green)] underline underline-offset-2"
+            >
+              {ILETISIM.telefon}
+            </a>
+          </p>
+          <p className="text-xs">
+            Siteyle ilgili teknik eksik, hata veya öneriler için geliştirici iletişim sayfasına
+            bakabilirsiniz (aşağıdaki ilgili madde).
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: 'adres',
+      title: 'Yerimiz nerede?',
+      body: (
+        <div className="space-y-3 text-[var(--uk-muted)]">
+          <p>
+            <strong className="text-[var(--uk-ink)]">Adres:</strong>
+            <br />
+            {ILETISIM.adresSatir}
+          </p>
+          <p>
+            <a
+              href={ILETISIM.mapsLink}
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-[var(--uk-green)] underline underline-offset-2"
+            >
+              Haritada aç →
+            </a>
+          </p>
+          <div className="overflow-hidden rounded-xl border border-[var(--uk-green)]/15">
+            <iframe
+              title="Dernek konumu"
+              src={ILETISIM.mapEmbedUrl}
+              className="h-56 w-full border-0 sm:h-64"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'bagis',
+      title: 'Nasıl bağış yapabilirim?',
+      body: (
+        <div className="space-y-3 text-[var(--uk-muted)]">
+          <p>
+            Ana sayfadaki <strong className="text-[var(--uk-ink)]">Bağış Yap</strong> bölümünden
+            hesap adı, banka adı ve IBAN bilgilerine ulaşabilirsiniz. IBAN’ı seçip kopyalayarak
+            bankanız üzerinden bağışınızı iletebilirsiniz.
+          </p>
+          <p>
+            <a
+              href="/#/"
+              onClick={goToBagisSection}
+              className="cursor-pointer font-semibold text-[var(--uk-green)] underline underline-offset-2"
+            >
+              Bağış bilgilerine git →
+            </a>
+          </p>
+        </div>
+      ),
+    },
     {
       id: 'install',
       title: 'Sitemizi telefona uygulama olarak nasıl yüklerim?',

@@ -35,6 +35,17 @@ type PanelListState = {
   detailedMode: boolean
   detailedFilter: DetailedFilterState
   page: number
+  scrollY: number
+}
+
+function filtersFingerprint(
+  q: string,
+  durumFilter: string,
+  aciliyetFilter: string,
+  detailedMode: boolean,
+  detailedFilter: DetailedFilterState,
+) {
+  return `${q}\0${durumFilter}\0${aciliyetFilter}\0${detailedMode ? 1 : 0}\0${JSON.stringify(detailedFilter)}`
 }
 
 function loadPanelListState(): PanelListState | null {
@@ -53,6 +64,7 @@ function loadPanelListState(): PanelListState | null {
         ...(parsed.detailedFilter ?? {}),
       },
       page: Number(parsed.page) > 0 ? Number(parsed.page) : 1,
+      scrollY: Number(parsed.scrollY) >= 0 ? Number(parsed.scrollY) : 0,
     }
   } catch {
     return null
@@ -143,8 +155,19 @@ export default function VakaListPage() {
   const [page, setPage] = useState(() => savedList?.page ?? 1)
   const listTopRef = useRef<HTMLUListElement | null>(null)
   const shouldScrollOnPageChange = useRef(false)
+  const restoreScrollY = useRef(savedList?.scrollY ?? 0)
+  const didRestoreScroll = useRef(false)
+  const prevFiltersKey = useRef(
+    filtersFingerprint(
+      savedList?.q ?? '',
+      savedList?.durumFilter ?? 'all',
+      savedList?.aciliyetFilter ?? 'all',
+      savedList?.detailedMode ?? false,
+      savedList?.detailedFilter ?? emptyDetailedFilter(),
+    ),
+  )
 
-  useEffect(() => {
+  function persistListState(nextScrollY = window.scrollY) {
     try {
       const payload: PanelListState = {
         q,
@@ -153,12 +176,36 @@ export default function VakaListPage() {
         detailedMode,
         detailedFilter,
         page,
+        scrollY: Math.max(0, Math.round(nextScrollY)),
       }
       sessionStorage.setItem(PANEL_LIST_STATE_KEY, JSON.stringify(payload))
     } catch {
       /* ignore */
     }
+  }
+
+  useEffect(() => {
+    persistListState()
   }, [q, durumFilter, aciliyetFilter, detailedMode, detailedFilter, page])
+
+  useEffect(() => {
+    const onScroll = () => {
+      restoreScrollY.current = window.scrollY
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      try {
+        const raw = sessionStorage.getItem(PANEL_LIST_STATE_KEY)
+        if (!raw) return
+        const parsed = JSON.parse(raw) as PanelListState
+        parsed.scrollY = Math.max(0, Math.round(restoreScrollY.current))
+        sessionStorage.setItem(PANEL_LIST_STATE_KEY, JSON.stringify(parsed))
+      } catch {
+        /* ignore */
+      }
+    }
+  }, [])
 
   function goToPage(next: number) {
     if (next === page) return
@@ -179,6 +226,16 @@ export default function VakaListPage() {
       }
     }, 30)
   }, [page])
+
+  useEffect(() => {
+    if (loading || didRestoreScroll.current) return
+    didRestoreScroll.current = true
+    const y = restoreScrollY.current
+    if (y <= 0) return
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: y, left: 0, behavior: 'auto' })
+    })
+  }, [loading])
 
   function focusSearchInput() {
     const el = searchRef.current
@@ -351,20 +408,20 @@ export default function VakaListPage() {
   }
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
-  const skipPageResetOnce = useRef(Boolean(savedList))
 
   useEffect(() => {
-    // İlk yüklemede sessionStorage'dan gelen sayfayı sıfırlama
-    if (skipPageResetOnce.current) {
-      skipPageResetOnce.current = false
-      return
-    }
+    const key = filtersFingerprint(q, durumFilter, aciliyetFilter, detailedMode, detailedFilter)
+    if (prevFiltersKey.current === key) return
+    prevFiltersKey.current = key
     setPage(1)
+    restoreScrollY.current = 0
   }, [q, durumFilter, aciliyetFilter, detailedMode, detailedFilter])
 
   useEffect(() => {
+    // Veri yüklenmeden totalPages=1 olur; o sırada sayfayı 1'e düşürme (geri dönüşte sayfa kaybı)
+    if (loading) return
     if (page > totalPages) setPage(totalPages)
-  }, [page, totalPages])
+  }, [page, totalPages, loading])
 
   const pageRows = useMemo(() => {
     const start = (page - 1) * PAGE_SIZE

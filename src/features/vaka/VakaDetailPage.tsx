@@ -308,20 +308,6 @@ export default function VakaDetailPage() {
 
         {tespit ? (
           <div className="space-y-3">
-            <div
-              className="rounded-[1.1rem] border-2 border-[color-mix(in_srgb,var(--uk-gold)_55%,transparent)] p-3.5 sm:p-4"
-              style={{
-                background:
-                  'linear-gradient(145deg, color-mix(in srgb, var(--uk-gold) 16%, var(--uk-surface)), var(--uk-surface))',
-              }}
-            >
-              <p className="font-brand text-sm font-semibold text-[var(--uk-gold-text)]">
-                Düşünceler
-              </p>
-              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-[var(--uk-ink)]">
-                {tespit.dusunceler?.trim() || '—'}
-              </p>
-            </div>
             {typeof vaka.ihtiyac_skoru === 'number' ? (
               <div className="rounded-[1.1rem] border-2 border-[color-mix(in_srgb,var(--uk-green)_45%,transparent)] bg-[color-mix(in_srgb,var(--uk-green)_10%,var(--uk-surface))] p-3.5 sm:p-4">
                 <p className="text-xs font-bold uppercase tracking-wide text-[var(--uk-green)]">
@@ -347,6 +333,20 @@ export default function VakaDetailPage() {
                 İhtiyaç puanı henüz hesaplanmadı. 1. veya 2. formu kaydedince otomatik oluşur.
               </p>
             )}
+            <div
+              className="rounded-[1.1rem] border-2 border-[color-mix(in_srgb,var(--uk-gold)_55%,transparent)] p-3.5 sm:p-4"
+              style={{
+                background:
+                  'linear-gradient(145deg, color-mix(in srgb, var(--uk-gold) 16%, var(--uk-surface)), var(--uk-surface))',
+              }}
+            >
+              <p className="font-brand text-sm font-semibold text-[var(--uk-gold-text)]">
+                Düşünceler
+              </p>
+              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-[var(--uk-ink)]">
+                {tespit.dusunceler?.trim() || '—'}
+              </p>
+            </div>
             <p className="text-xs font-bold uppercase tracking-wide text-[var(--uk-muted)]">Özet</p>
             <dl>
               <Row label="Kayıt no" value={formatKayitNo(tespit.kayit_no)} />

@@ -67,6 +67,12 @@ function ScrollManager() {
   }, [key])
 
   useEffect(() => {
+    // SSS vb. sayfadan ana sayfa bölümüne giderken üste sıfırlama — hedef kaydırmayı bozmasın
+    try {
+      if (sessionStorage.getItem('uk-home-scroll-to')) return
+    } catch {
+      /* ignore */
+    }
     if (navType === 'POP') {
       const saved = positionsRef.current.get(key)
       if (typeof saved === 'number') {

@@ -122,7 +122,7 @@ function Accordion({
         </span>
       </button>
       {open && (
-        <div className="border-t border-[var(--uk-green)]/10 px-4 py-4 text-sm leading-relaxed text-[var(--uk-ink)] sm:px-5 sm:py-5">
+        <div className="border-t border-[var(--uk-green)]/10 px-4 py-4 text-sm leading-relaxed text-justify text-[var(--uk-ink)] sm:px-5 sm:py-5">
           {item.body}
         </div>
       )}
@@ -158,14 +158,25 @@ export default function SssPage() {
           </p>
           <p>
             Çalışmalarımız <strong className="text-[var(--uk-ink)]">Balıkesir özelinde</strong>{' '}
-            yürütülür: başvuruları dinler, gerekirse ev ziyaretiyle ihtiyaçları yerinde tespit
-            eder, hayırseverlerle ihtiyaç sahipleri arasında dayanışma köprüsü kurarız. Amaç;
-            Allah rızası için her ihtiyaç sahibine el uzatmak, gönülleri ferahlatmak ve ümmetin
-            kardeşliğini yaşatmaktır.
+            yürür. İhtiyaç sahibi kardeşlerimiz bize başvurur; ekibimiz başvuruyu inceler, gerekirse
+            evlerine giderek durumu yerinde tespit eder ve hayırseverlerle ihtiyaç sahipleri arasında
+            gönül bağı kurarız. Amacımız; Allah rızası için her ihtiyaç sahibine el uzatmak,
+            gönülleri ferahlatmak ve ümmetin kardeşliğini yaşatmaktır.
           </p>
           <p>
-            Ulusal Umut Kervanı ailesinin bir parçası olarak aynı hayır niyetiyle; yerel ihtiyaçlara
-            hızlı ve düzenli cevap vermeyi hedefleriz.
+            Umut Kervanı ailesinin bir parçası olarak aynı hayır niyetiyle; yerel ihtiyaçlara hızlı
+            ve düzenli cevap vermeyi hedefleriz. Genel web sitemizden derneğin diğer faaliyetlerini
+            ve haberlerini de takip edebilirsiniz:
+          </p>
+          <p className="text-left">
+            <a
+              href="https://umutkervani.org.tr/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-block font-semibold text-[var(--uk-green)] underline underline-offset-2 whitespace-nowrap"
+            >
+              https://umutkervani.org.tr/
+            </a>
           </p>
         </div>
       ),

@@ -115,7 +115,7 @@ Proje, Balıkesir'de yürütülen yardım faaliyetlerinin dijital altyapısını
 
 <img src="https://i.imgur.com/oYDX6sy.png" alt="Stok" width="600"/>
 
-<img src="https://i.imgur.com/rWlTsUq.png" alt="Giriş ekranı" width="600"/>
+<img src="https://i.imgur.com/LfawO2b.png" alt="Giriş ekranı" width="600"/>
 
 ---
 

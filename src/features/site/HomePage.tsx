@@ -13,6 +13,7 @@ import {
   SITE_TAGLINE,
   type SiteDuyuru,
 } from './siteContent'
+import { peekPendingHomeScroll, scheduleStableScroll } from './scrollToSection'
 
 export default function HomePage() {
   const { t } = useLocale()
@@ -22,10 +23,24 @@ export default function HomePage() {
   const [bannerIndex, setBannerIndex] = useState(0)
   const [bannerImg, setBannerImg] = useState(0)
   const [showAllDuyuru, setShowAllDuyuru] = useState(false)
+  const [duyuruReady, setDuyuruReady] = useState(false)
 
   useEffect(() => {
-    void fetchPublicDuyurular().then(setDuyurular)
+    void fetchPublicDuyurular().then((list) => {
+      setDuyurular(list)
+      setDuyuruReady(true)
+    })
   }, [])
+
+  // SSS vb. sayfadan menüyle gelince: duyuru/banner oturunca doğru bölüme hizala
+  // (erken kaydırma başvuru alanına düşüyordu — layout uzayınca kayma)
+  useEffect(() => {
+    if (!duyuruReady) return
+    const id = peekPendingHomeScroll()
+    if (!id) return
+    const t = window.setTimeout(() => scheduleStableScroll(id), 80)
+    return () => window.clearTimeout(t)
+  }, [duyuruReady, duyurular])
 
   const bannerItems = duyurular.slice(0, 5)
   const current = bannerItems[bannerIndex] ?? bannerItems[0]

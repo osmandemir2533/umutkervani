@@ -8,7 +8,7 @@ import PublicTopBar from './PublicTopBar'
 import { useLocale } from './i18n'
 import { SITE_LEGAL_NAME, SITE_LOGO_DARK_SRC, SITE_LOGO_SRC, SITE_NAME } from './siteContent'
 import { useTheme } from '../../shared/theme/ThemeContext'
-import { scrollToSection } from './scrollToSection'
+import { goHomeAndScrollTo, scrollToSection } from './scrollToSection'
 
 function LogoMark({
   className = 'h-10 w-auto sm:h-12 md:h-13',
@@ -87,8 +87,8 @@ export default function PublicSiteLayout() {
       }
       return
     }
-    window.location.hash = '#/'
-    window.setTimeout(() => scrollToSection(id), 120)
+    // SSS vb. sayfadan: Bağış Yap / duyurular / başvuru / iletişim — doğru bölüme hizala
+    goHomeAndScrollTo(id)
   }
 
   return (

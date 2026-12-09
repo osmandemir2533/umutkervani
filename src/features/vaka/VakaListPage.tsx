@@ -456,7 +456,7 @@ export default function VakaListPage() {
                 ref={searchRef}
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Genel arama: İsim, telefon, TC veya kayıt no ara…"
+                placeholder="İsim, telefon, TC, Kayıt no veya mahalle ara…"
                 className="uk-input !h-11 !min-h-0 text-sm sm:text-base"
                 enterKeyHint="search"
                 autoComplete="off"

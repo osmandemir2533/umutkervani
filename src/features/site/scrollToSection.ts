@@ -1,4 +1,4 @@
-/** Sticky header yüksekliğini hesaba katarak sayfa içi bölüme kaydırır (header Bağış Yap ile aynı mantık). */
+/** Sticky header yüksekliğini hesaba katarak sayfa içi bölüme kaydırır. */
 export function scrollToSection(id: string) {
   if (id === 'banner') {
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -17,29 +17,36 @@ export function scrollToSection(id: string) {
   window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' })
 }
 
-/** Ana sayfaya geçip hedef bölüme kaydırır (SSS / başka sayfadan). */
+/** Ana sayfaya geçip hedef bölüme kaydırır (SSS / başka sayfadan — header menü ile aynı). */
 export function goHomeAndScrollTo(id: string) {
   const path = window.location.hash.replace(/^#/, '') || '/'
   const onHome = path === '/' || path === ''
-
-  const tryScroll = (attempt = 0) => {
-    if (document.getElementById(id)) {
-      scrollToSection(id)
-      return
-    }
-    if (attempt < 12) {
-      window.setTimeout(() => tryScroll(attempt + 1), 40)
-    }
-  }
 
   if (onHome) {
     scrollToSection(id)
     return
   }
 
-  // Header’daki Bağış Yap ile aynı: hash ile ana sayfaya dön, sonra kaydır
+  // HashRouter: ana sayfaya dön
   window.location.hash = '#/'
-  window.setTimeout(() => tryScroll(0), 200)
-  // ScrollManager ana sayfada üste çekebilir; kısa süre sonra tekrar hizala
-  window.setTimeout(() => tryScroll(0), 420)
+
+  let tries = 0
+  const maxTries = 25
+
+  const tick = () => {
+    tries += 1
+    const el = document.getElementById(id)
+    if (el) {
+      scrollToSection(id)
+      // ScrollManager / layout sonrası yeniden hizala
+      window.setTimeout(() => scrollToSection(id), 120)
+      window.setTimeout(() => scrollToSection(id), 320)
+      return
+    }
+    if (tries < maxTries) {
+      window.setTimeout(tick, 50)
+    }
+  }
+
+  window.setTimeout(tick, 80)
 }

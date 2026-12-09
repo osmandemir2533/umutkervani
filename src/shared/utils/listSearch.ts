@@ -30,6 +30,8 @@ export function digitsOnly(value: string): string {
  *   yalnızca kayıt no ile eşleşir (TC ve telefonla karışmaz). Ayrıca kayıt no'nun son bloğu
  *   (örn. 100008) birebir yazılırsa da eşleşir.
  * - İsim: boşluksuz, TR locale
+ * - Mahalle: 1. form üst bilgisi / vaka.mahalle; TR büyük-küçük duyarsız
+ *   (kısa isim sorgularıyla karışmayı azaltmak için mahallede en az 3 harf)
  * - Telefon: en az 3 hane sorgu; +90 / 05 / bitişik fark etmez
  * - TC: en az 7 hane (kısa “539” gibi sorgular TC’ye yapışmaz)
  */
@@ -40,6 +42,7 @@ export function rowMatchesSearch(
     telefon?: string | null
     tc_kimlik?: string | null
     kayit_no?: string | null
+    mahalle?: string | null
   },
 ): boolean {
   const query = queryRaw.trim()
@@ -60,6 +63,10 @@ export function rowMatchesSearch(
   const nameQ = normalizeName(query)
   const nameHay = normalizeName(row.adi_soyadi ?? '')
   if (nameQ && nameHay.includes(nameQ)) return true
+
+  // Mahalle (1. form üst bilgi) — isimden ayrı alan; TR normalize
+  const mahalleHay = normalizeName(row.mahalle ?? '')
+  if (nameQ.length >= 3 && mahalleHay && mahalleHay.includes(nameQ)) return true
 
   const qDigits = normalizePhoneDigits(query)
   const rawDigits = digitsOnly(query)

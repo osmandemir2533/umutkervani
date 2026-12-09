@@ -79,7 +79,7 @@ Proje, Balıkesir'de yürütülen yardım faaliyetlerinin dijital altyapısını
 
 ### Anasayfa
 
-<img src="https://i.imgur.com/JLIE41s.png" alt="Anasayfa" width="600"/>
+<img src="https://i.imgur.com/xM314pV.png" alt="Anasayfa" width="600"/>
 
 ### Panel (kayıt listesi)
 

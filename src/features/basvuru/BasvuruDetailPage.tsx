@@ -135,7 +135,7 @@ export default function BasvuruDetailPage() {
       </div>
     )
   }
-
+ 
   if (!basvuru) {
     return (
       <div className="uk-card space-y-4 p-6 text-center">
